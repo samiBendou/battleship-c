@@ -9,7 +9,7 @@ out/%.o: src/%.c
 out/lib/%.o: src/lib/%.c src/lib/%.h
 	$(CC) -c -Iinc -o $@ $< $(CFLAGS) 
 
-lib.a: out/lib/terminal.o
+lib.a: out/lib/terminal.o out/lib/graphics.o out/lib/game.o
 	ar rcs out/lib/lib.a $^
 
 clean:

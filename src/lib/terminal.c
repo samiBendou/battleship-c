@@ -105,6 +105,6 @@ void clear_terminal()
 
 void draw_at(int x, int y, char symbol)
 {
-  printf("\033[%d;%dH", x, y);
+  printf("\033[%d;%dH", x + 1, y + 1);
   putchar(symbol);
 }

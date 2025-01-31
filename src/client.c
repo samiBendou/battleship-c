@@ -8,10 +8,12 @@
 #include <math.h>
 #include <sys/param.h>
 #include "lib/terminal.h"
+#include "lib/graphics.h"
+#include "lib/game.h"
 
 int main(void)
 {
-  int object[2] = {0, 0};
+  struct Boat boat = {0};
   struct TerminalInput input = {0};
 
   if (setup_terminal() < -1)
@@ -19,8 +21,16 @@ int main(void)
     return EXIT_FAILURE;
   }
 
+  boat.length = 4;
+
   while (1)
   {
+    clear_terminal();
+
+    draw_grid();
+    draw_boat(&boat);
+    fflush(stdout);
+
     read_input(&input);
     if (input.type == INPUT_TEXT)
     {
@@ -28,29 +38,33 @@ int main(void)
       {
         break;
       }
+
+      if (input.data.text == 'r')
+      {
+        rotate_boat(&boat);
+      }
+
       continue;
     }
 
     switch (input.data.ctrl)
     {
     case CTRL_UP:
-      object[1] = object[1] > 0 ? object[1] - 1 : object[1];
+      translate_boat(&boat, BOAT_UP);
       break;
     case CTRL_DOWN:
-      object[1] = object[1] + 1;
+      translate_boat(&boat, BOAT_DOWN);
       break;
     case CTRL_LEFT:
-      object[0] = object[0] > 0 ? object[0] - 1 : object[0];
+      translate_boat(&boat, BOAT_LEFT);
       break;
     case CTRL_RIGHT:
-      object[0] = object[0] + 1;
+      translate_boat(&boat, BOAT_RIGHT);
       break;
     }
-
-    clear_terminal();
-    draw_at(object[1], object[0], 'o');
-    fflush(stdout);
   }
+
+  clear_terminal();
 
   return EXIT_SUCCESS;
 }
