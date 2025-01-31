@@ -1,11 +1,16 @@
 CC=gcc
-CFLAGS=-IW.
+CFLAGS=-Wall -Wextra
 
+client: out/client.o lib.a
+	$(CC) -o out/bin/client out/client.o -L. out/lib/lib.a
 out/%.o: src/%.c
 	$(CC) -c -o $@ $< $(CFLAGS)
 
-bin-%: out/%.o
-	$(CC) -o out/bin/$* out/$*.o
+out/lib/%.o: src/lib/%.c src/lib/%.h
+	$(CC) -c -Iinc -o $@ $< $(CFLAGS) 
+
+lib.a: out/lib/terminal.o
+	ar rcs out/lib/lib.a $^
 
 clean:
-	rm -rf out/* && mkdir out/bin
+	rm -rf out/* && mkdir out/bin && mkdir out/lib

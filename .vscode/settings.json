@@ -1,0 +1,11 @@
+{
+  "files.associations": {
+    "unistd.h": "c",
+    "stdio.h": "c",
+    "math.h": "c",
+    "termios.h": "c",
+    "term.h": "c",
+    "param.h": "c",
+    "terminal.h": "c"
+  }
+}
