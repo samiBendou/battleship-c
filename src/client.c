@@ -17,7 +17,7 @@
 #include "lib/game.h"
 #include "lib/network.h"
 
-const char *argp_program_version = "battleship 0.1";
+const char *argp_program_version = "battleship-client 0.1";
 const char *argp_program_bug_address = "sbdh75@gmail.com";
 
 static char doc[] = "Online battleship game.";
@@ -76,12 +76,12 @@ int main(int argc, char **argv)
 {
   struct ClientArgs args;
 
-  if (parse_args(argc, argv, &args) < -1)
+  if (parse_args(argc, argv, &args) < 0)
   {
     return EXIT_FAILURE;
   }
 
-  if (setup_terminal() < -1)
+  if (setup_terminal() < 0)
   {
     reset_terminal();
     return EXIT_FAILURE;

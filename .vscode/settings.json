@@ -6,6 +6,7 @@
     "termios.h": "c",
     "term.h": "c",
     "param.h": "c",
-    "terminal.h": "c"
+    "terminal.h": "c",
+    "argp.h": "c"
   }
 }
