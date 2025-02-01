@@ -107,7 +107,7 @@ int find_opponent(const struct ClientInfo *info)
       continue;
     }
 
-    if (infos[idx].state != CLIENT_MATCHMAKING)
+    if (infos[idx].state.type != CLIENT_MATCHMAKING)
     {
       continue;
     }
@@ -119,7 +119,7 @@ int find_opponent(const struct ClientInfo *info)
 
 int handle_connection(struct ClientInfo *info)
 {
-  switch (info->state)
+  switch (info->state.type)
   {
   case CLIENT_INIT:
   {
@@ -131,7 +131,7 @@ int handle_connection(struct ClientInfo *info)
 
     printf("Searching a match for %s at %s:%hu...\n", info->username, info->ip, info->port);
 
-    info->state = CLIENT_MATCHMAKING;
+    info->state.type = CLIENT_MATCHMAKING;
     int opponent_idx = find_opponent(info);
     if (opponent_idx < 0)
     {
@@ -146,8 +146,13 @@ int handle_connection(struct ClientInfo *info)
     case MATCHMAKING_OPPONENT_FAILED:
       return opponent_idx;
     case MATCHMAKING_OK:
-      info->state = CLIENT_GAME;
-      opponent->state = CLIENT_GAME;
+      info->state.type = CLIENT_GAME;
+      info->state.data.game.type = GAME_PLACING;
+      info->state.data.game.data.placing.idx = -1;
+
+      opponent->state.type = CLIENT_GAME;
+      opponent->state.data.game.type = GAME_PLACING;
+      opponent->state.data.game.data.placing.idx = -1;
 
       printf("Match found between %s and %s\n", info->username, opponent->username);
       return 0;
@@ -159,7 +164,67 @@ int handle_connection(struct ClientInfo *info)
   case CLIENT_MATCHMAKING:
     return -1;
   case CLIENT_GAME:
+  {
+    struct GameState *game = &info->state.data.game;
+    switch (info->state.data.game.type)
+    {
+    case GAME_PLACING:
+    {
+      struct GamePlacingData *placing = &game->data.placing;
+      if (placing->idx == -1)
+      {
+        char ack;
+        if (read(info->fd, &ack, 1) != 1)
+        {
+          perror("Read");
+          return -1;
+        }
+        memcpy(&placing->boat, &all_boats[++placing->idx], sizeof(struct Boat));
+        if (write(info->fd, placing, sizeof(struct GamePlacingData)) != sizeof(struct GamePlacingData))
+        {
+          perror("Write");
+          return -1;
+        }
 
+        return 0;
+      }
+
+      if (placing->idx < COUNT_BOAT)
+      {
+        struct Boat *boat = &game->map.boats[placing->idx];
+        if (read(info->fd, boat, sizeof(struct Boat)) != sizeof(struct Boat))
+        {
+          perror("Read");
+          return -1;
+        }
+
+        fprintf(stdout, "%s> %d:%d, %d, %d\n", info->username, boat->x, boat->y, boat->length, placing->idx);
+        if (has_valid_position(game->map.boats, placing->idx, &game->map.boats[placing->idx]))
+        {
+          memcpy(&placing->boat, &all_boats[++placing->idx], sizeof(struct Boat));
+        }
+
+        if (placing->idx == COUNT_BOAT)
+        {
+          return -1;
+        }
+
+        if (write(info->fd, placing, sizeof(struct GamePlacingData)) != sizeof(struct GamePlacingData))
+        {
+          perror("Write");
+          return -1;
+        }
+
+        return 0;
+      }
+      return 0;
+    }
+    case GAME_SHOOTING:
+      return 0;
+    case GAME_WIN:
+      return 0;
+    }
+  }
     return 0;
   }
   return 0;
@@ -200,7 +265,6 @@ int main(int argc, char **argv)
 
       if (handler.fds[idx].fd != listen_fd)
       {
-        fprintf(stdout, "Handling connection %d\n", handler.fds[idx].fd);
         int res = handle_connection(&infos[idx]);
         res = res == -1 ? idx : res;
         if (res > 0)

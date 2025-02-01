@@ -36,5 +36,6 @@ void reset_terminal(void);
 void clear_terminal();
 void read_input(struct TerminalInput *input);
 void draw_at(int x, int y, char symbol);
+void print_line(int x, char *str);
 
 #endif

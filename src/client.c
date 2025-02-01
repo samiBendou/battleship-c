@@ -130,50 +130,88 @@ int main(int argc, char **argv)
     return EXIT_FAILURE;
   }
 
-  sleep(5);
-
-  struct Boat boat = {0};
+  struct Boat boats[COUNT_BOAT] = {0};
   struct TerminalInput input = {0};
-  boat.length = 4;
+
+  char ack = 'a';
+  if (write(connect_fd, &ack, 1) != 1)
+  {
+    perror("Write");
+    return EXIT_FAILURE;
+  }
+
+  struct GamePlacingData placing = {0};
   while (1)
   {
 
-    clear_terminal();
-
-    draw_grid();
-    draw_boat(&boat);
-    fflush(stdout);
-
-    read_input(&input);
-    if (input.type == INPUT_TEXT)
+    if (read(connect_fd, &placing, sizeof(struct GamePlacingData)) != sizeof(struct GamePlacingData))
     {
-      if (input.data.text == 'q')
-      {
-        break;
-      }
-
-      if (input.data.text == 'r')
-      {
-        rotate_boat(&boat);
-      }
-
-      continue;
+      perror("Read");
+      return EXIT_FAILURE;
     }
 
-    switch (input.data.ctrl)
+    struct Boat *boat = &boats[placing.idx];
+    memcpy(boat, &placing.boat, sizeof(struct Boat));
+    while (1)
     {
-    case CTRL_UP:
-      translate_boat(&boat, BOAT_UP);
-      break;
-    case CTRL_DOWN:
-      translate_boat(&boat, BOAT_DOWN);
-      break;
-    case CTRL_LEFT:
-      translate_boat(&boat, BOAT_LEFT);
-      break;
-    case CTRL_RIGHT:
-      translate_boat(&boat, BOAT_RIGHT);
-      break;
+      clear_terminal();
+
+      draw_grid();
+      for (int idx = 0; idx <= placing.idx; idx++)
+      {
+        draw_boat(&boats[idx]);
+      }
+      fflush(stdout);
+
+      read_input(&input);
+      if (input.type == INPUT_TEXT)
+      {
+
+        if (input.data.text == 'q')
+        {
+          return EXIT_SUCCESS;
+        }
+
+        if (input.data.text == 'r')
+        {
+          rotate_boat(boat);
+          continue;
+        }
+
+        if (input.data.text == 'w')
+        {
+          if (!has_valid_position(boats, placing.idx, boat))
+          {
+            continue;
+          }
+
+          if (write(connect_fd, boat, sizeof(struct Boat)) != sizeof(struct Boat))
+          {
+            perror("Write");
+            return EXIT_FAILURE;
+          }
+
+          break;
+        }
+
+        continue;
+      }
+
+      switch (input.data.ctrl)
+      {
+      case CTRL_UP:
+        translate_boat(boat, BOAT_UP);
+        break;
+      case CTRL_DOWN:
+        translate_boat(boat, BOAT_DOWN);
+        break;
+      case CTRL_LEFT:
+        translate_boat(boat, BOAT_LEFT);
+        break;
+      case CTRL_RIGHT:
+        translate_boat(boat, BOAT_RIGHT);
+        break;
+      }
     }
   }
 

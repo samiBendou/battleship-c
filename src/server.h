@@ -8,6 +8,7 @@
 
 #include "lib/network.h"
 #include "lib/common.h"
+#include "lib/game.h"
 
 #define DEFAULT_SERVER_BACKLOG 16
 
@@ -16,11 +17,24 @@ struct ServerArgs
   short port;
 };
 
-enum ClientState
+enum ClientStateType
 {
   CLIENT_INIT = 0,
   CLIENT_MATCHMAKING,
   CLIENT_GAME
+};
+
+union ClientStateData
+{
+  void *init;
+  void *matchmaking;
+  struct GameState game;
+};
+
+struct ClientState
+{
+  enum ClientStateType type;
+  union ClientStateData data;
 };
 
 struct ClientInfo
@@ -29,7 +43,7 @@ struct ClientInfo
   short port;
   int fd;
   char username[USERNAME_SIZE + 1];
-  enum ClientState state;
+  struct ClientState state;
 };
 
 #endif

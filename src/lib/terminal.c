@@ -115,3 +115,8 @@ void draw_at(int x, int y, char symbol)
   printf("\033[%d;%dH", x + 1, y + 1);
   putchar(symbol);
 }
+
+void print_line(int x, char *str)
+{
+  printf("\033[%d;0H%s\n", x + 1, str);
+}

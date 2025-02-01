@@ -63,3 +63,8 @@ void draw_boat(const struct Boat *boat)
     }
   }
 }
+
+void print_message(char *message)
+{
+  print_line(X_SCALE * GRID_SIZE + 2, message);
+}

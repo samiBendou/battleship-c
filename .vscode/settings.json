@@ -9,6 +9,9 @@
     "terminal.h": "c",
     "argp.h": "c",
     "server.h": "c",
-    "stdlib.h": "c"
+    "stdlib.h": "c",
+    "game.h": "c",
+    "client.h": "c",
+    "graphics.h": "c"
   }
 }
