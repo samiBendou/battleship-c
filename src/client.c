@@ -72,6 +72,33 @@ int parse_args(int argc, char **argv, struct ClientArgs *args)
   return 0;
 }
 
+int matchmaking(int fd, char *your_name, char *opponent_name)
+{
+  if (write(fd, your_name, USERNAME_SIZE + 1) != USERNAME_SIZE + 1)
+  {
+    perror("Write");
+    return -1;
+  }
+
+  fprintf(stdout, "Waiting for an opponent...\n");
+
+  if (read(fd, opponent_name, USERNAME_SIZE + 1) != USERNAME_SIZE + 1)
+  {
+    perror("Read");
+    return -1;
+  }
+  char ack = 'a';
+  if (write(fd, &ack, 1) != 1)
+  {
+    perror("Write");
+    return -1;
+  }
+
+  opponent_name[USERNAME_SIZE] = '\0';
+  fprintf(stdout, "Found an opponent: %s!\n", opponent_name);
+  return 0;
+}
+
 int main(int argc, char **argv)
 {
   struct ClientArgs args;
@@ -87,7 +114,7 @@ int main(int argc, char **argv)
     return EXIT_FAILURE;
   }
 
-  printf("Connecting to %s:%d\n", args.server_ip, args.server_port);
+  printf("Connecting to %s:%d...\n", args.server_ip, args.server_port);
   int connect_fd = connect_client(args.server_ip, args.server_port);
   if (connect_fd < 0)
   {
@@ -95,11 +122,22 @@ int main(int argc, char **argv)
     return EXIT_FAILURE;
   }
 
+  char opponent_name[USERNAME_SIZE + 1] = "";
+  if (matchmaking(connect_fd, args.username, opponent_name) < 0)
+  {
+    close(connect_fd);
+    reset_terminal();
+    return EXIT_FAILURE;
+  }
+
+  sleep(5);
+
   struct Boat boat = {0};
   struct TerminalInput input = {0};
   boat.length = 4;
   while (1)
   {
+
     clear_terminal();
 
     draw_grid();

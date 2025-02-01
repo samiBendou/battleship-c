@@ -7,6 +7,8 @@
     "term.h": "c",
     "param.h": "c",
     "terminal.h": "c",
-    "argp.h": "c"
+    "argp.h": "c",
+    "server.h": "c",
+    "stdlib.h": "c"
   }
 }

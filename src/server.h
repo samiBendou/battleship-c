@@ -3,6 +3,8 @@
 
 #include <argp.h>
 #include <stdlib.h>
+#include <unistd.h>
+#include <string.h>
 
 #include "lib/network.h"
 #include "lib/common.h"
@@ -17,7 +19,8 @@ struct ServerArgs
 enum ClientState
 {
   CLIENT_INIT = 0,
-  CLIENT_MATCHMAKING
+  CLIENT_MATCHMAKING,
+  CLIENT_GAME
 };
 
 struct ClientInfo

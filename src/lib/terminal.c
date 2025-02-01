@@ -47,7 +47,6 @@ void setup_stdout(void)
 void reset_terminal(void)
 {
   printf("\e[?25h");
-  printf("\033[1;1H\033[2J"); // Cleans the screen
 }
 
 int setup_terminal(void)
