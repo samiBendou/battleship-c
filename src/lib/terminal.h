@@ -32,6 +32,7 @@ int set_input_mode(void);
 void setup_stdout(void);
 
 int setup_terminal(void);
+void reset_terminal(void);
 void clear_terminal();
 void read_input(struct TerminalInput *input);
 void draw_at(int x, int y, char symbol);

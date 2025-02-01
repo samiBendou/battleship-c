@@ -7,22 +7,97 @@
 #include <string.h>
 #include <math.h>
 #include <sys/param.h>
+#include <argp.h>
+
+#include "client.h"
+
+#include "lib/network.h"
 #include "lib/terminal.h"
 #include "lib/graphics.h"
 #include "lib/game.h"
+#include "lib/network.h"
 
-int main(void)
+const char *argp_program_version = "battleship 0.1";
+const char *argp_program_bug_address = "sbdh75@gmail.com";
+
+static char doc[] = "Online battleship game.";
+static char args_doc[] = "";
+static struct argp_option options[] = {
+    {"username", 'u', NULL, 0, "Public username.", 0},
+    {"address", 'a', NULL, 0, "IP Address of the server.", 0},
+    {"port", 'p', NULL, 0, "Port of the server.", 0},
+    {0}};
+
+static error_t parse_opt(int key, char *_arg, struct argp_state *state)
 {
-  struct Boat boat = {0};
-  struct TerminalInput input = {0};
+  _arg = _arg;
+  struct ClientArgs *args = state->input;
+  char *value = state->argv[state->next];
 
-  if (setup_terminal() < -1)
+  switch (key)
+  {
+  case 'u':
+    strncpy(args->username, value, USERNAME_SIZE);
+    args->username[USERNAME_SIZE] = '\0';
+    return 0;
+  case 'a':
+    strncpy(args->server_ip, value, IP_SIZE);
+    args->server_ip[IP_SIZE] = '\0';
+    return 0;
+  case 'p':
+    args->server_port = atoi(value);
+    return 0;
+  case ARGP_KEY_ARG:
+    return 0;
+  default:
+    return ARGP_ERR_UNKNOWN;
+  }
+  return 0;
+}
+
+int parse_args(int argc, char **argv, struct ClientArgs *args)
+{
+  strcpy(args->server_ip, "127.0.0.1");
+  strcpy(args->username, "");
+  args->server_port = DEFAULT_SERVER_PORT;
+
+  static struct argp argp = {options, parse_opt, args_doc, doc, 0, 0, 0};
+
+  if (argp_parse(&argp, argc, argv, 0, 0, args) != 0)
+  {
+    perror("Argparse");
+    return -1;
+  }
+
+  return 0;
+}
+
+int main(int argc, char **argv)
+{
+  struct ClientArgs args;
+
+  if (parse_args(argc, argv, &args) < -1)
   {
     return EXIT_FAILURE;
   }
 
-  boat.length = 4;
+  if (setup_terminal() < -1)
+  {
+    reset_terminal();
+    return EXIT_FAILURE;
+  }
 
+  printf("Connecting to %s:%d\n", args.server_ip, args.server_port);
+  int connect_fd = connect_client(args.server_ip, args.server_port);
+  if (connect_fd < 0)
+  {
+    reset_terminal();
+    return EXIT_FAILURE;
+  }
+
+  struct Boat boat = {0};
+  struct TerminalInput input = {0};
+  boat.length = 4;
   while (1)
   {
     clear_terminal();
@@ -64,7 +139,7 @@ int main(void)
     }
   }
 
-  clear_terminal();
+  reset_terminal();
 
   return EXIT_SUCCESS;
 }

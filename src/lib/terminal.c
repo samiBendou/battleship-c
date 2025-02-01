@@ -44,8 +44,16 @@ void setup_stdout(void)
   fflush(stdout);
 }
 
+void reset_terminal(void)
+{
+  printf("\e[?25h");
+  printf("\033[1;1H\033[2J"); // Cleans the screen
+}
+
 int setup_terminal(void)
 {
+  setvbuf(stdin, NULL, _IONBF, 0);
+
   if (set_input_mode() == -1)
   {
     return -1;

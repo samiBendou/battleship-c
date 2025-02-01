@@ -3,13 +3,14 @@ CFLAGS=-Wall -Wextra
 
 client: out/client.o lib.a
 	$(CC) -o out/bin/client out/client.o -L. out/lib/lib.a
-out/%.o: src/%.c
+
+out/%.o: src/%.c src/%.h
 	$(CC) -c -o $@ $< $(CFLAGS)
 
 out/lib/%.o: src/lib/%.c src/lib/%.h
 	$(CC) -c -Iinc -o $@ $< $(CFLAGS) 
 
-lib.a: out/lib/terminal.o out/lib/graphics.o out/lib/game.o
+lib.a: out/lib/terminal.o out/lib/graphics.o out/lib/game.o out/lib/network.o
 	ar rcs out/lib/lib.a $^
 
 clean:
